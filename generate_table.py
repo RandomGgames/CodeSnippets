@@ -1,4 +1,6 @@
 from typing import Any
+import csv
+import io
 import logging
 
 logger = logging.getLogger(__name__)
@@ -168,3 +170,48 @@ def generate_table(rows: list[dict], columns: list[dict], padding: int = 1) -> s
     table.append("└" + "┴".join(separator_segments) + "┘")
 
     return "\n".join(table)
+
+
+def generate_table_from_text(text: str, *, delimiter: str = "\t", padding: int = 1) -> str:
+    """
+    Generate a table from delimited text.
+
+    The first row contains column titles. Subsequent rows must have the same
+    number of fields. Blank lines are ignored, and fields cannot contain line breaks.
+
+    Args:
+        text: Delimited text to format.
+        delimiter: Single-character field delimiter. Defaults to a tab.
+        padding: Number of spaces added to each side of a cell's contents.
+
+    Returns:
+        A formatted table, or an empty string if the input has no rows.
+
+    Raises:
+        ValueError: If the delimiter, row lengths, or padding are invalid.
+
+    Examples:
+        print(generate_table_from_text("Name\tColor\nApple\tRed"))
+        print(generate_table_from_text("Name,Color\nApple,Red", delimiter=","))
+    """
+    if not isinstance(delimiter, str) or len(delimiter) != 1 or delimiter in "\r\n":
+        raise ValueError("Delimiter must be a single character other than a line break.")
+
+    parsed_rows = [row for row in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True) if row]
+
+    if not parsed_rows:
+        return generate_table([], [], padding=padding)
+
+    titles = parsed_rows[0]
+    rows = []
+
+    for row_number, row in enumerate(parsed_rows, start=1):
+        if len(row) != len(titles):
+            raise ValueError(f"Row {row_number} has {len(row)} fields; expected {len(titles)}.")
+        if any("\n" in field or "\r" in field for field in row):
+            raise ValueError(f"Row {row_number} contains a field with a line break.")
+        if row_number > 1:
+            rows.append(dict(enumerate(row)))
+
+    columns = [{"title": title, "key": index} for index, title in enumerate(titles)]
+    return generate_table(rows, columns, padding=padding)
