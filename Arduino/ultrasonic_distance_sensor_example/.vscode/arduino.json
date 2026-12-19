@@ -1,5 +1,4 @@
 {
     "port": "COM4",
-    "board": "arduino:avr:nano",
-    "sketch": "ultrasonic_distance_sensor_example.ino"
+    "board": "arduino:avr:nano"
 }
