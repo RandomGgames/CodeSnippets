@@ -1,0 +1,6 @@
+{
+    "port": "COM4",
+    "board": "arduino:avr:nano",
+    "programmer": "avrisp",
+    "sketch": "thermistor_example.ino"
+}
