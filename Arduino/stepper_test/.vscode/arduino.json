@@ -1,0 +1,4 @@
+{
+    "port": "COM4",
+    "board": "arduino:avr:nano"
+}
